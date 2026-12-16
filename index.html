@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101512"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="IRON TRACK">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>IRON TRACK</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1210;--panel:#171f1b;--panel2:#202b25;--line:#2b3931;--txt:#f2f6f3;--muted:#a1afa6;--green:#73d69a;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;background:#111914;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+.brand{font-size:23px;font-weight:900;letter-spacing:1.5px;color:var(--green)}.sub{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:3px}
+main{max-width:760px;margin:auto;padding:16px}.tabs{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:#121a15;border-top:1px solid var(--line);padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{background:none;color:var(--muted);border:0;padding:7px 2px;font-size:11px}.tabs button.active{color:var(--green)}.tabs span{display:block;font-size:19px;margin-bottom:3px}
+h2{font-size:20px;margin:6px 0 14px}h3{font-size:15px;margin:4px 0 10px}.muted{color:var(--muted);font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{background:var(--panel2);padding:12px;border-radius:12px}.stat b{font-size:22px;display:block;margin-top:5px}.stat small{color:var(--muted)}
+label{display:block;color:var(--muted);font-size:12px;margin:8px 0 5px}input,select{width:100%;background:#0e1511;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:12px;font-size:16px;min-width:0}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.btn{border:0;border-radius:11px;padding:12px 14px;background:var(--green);color:#092013;font-weight:750;font-size:14px}.btn.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}.btn.danger{background:#452323;color:#ffdada}.btn.small{padding:8px 10px;font-size:12px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item strong{display:block}.item small{color:var(--muted)}
+.pill{font-size:11px;border:1px solid var(--line);padding:4px 8px;border-radius:20px;color:var(--muted)}
+canvas{width:100%;height:210px;background:#101713;border-radius:12px}
+.progress{height:8px;background:#29362e;border-radius:8px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:var(--green)}
+.hidden{display:none!important}.macro{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.macro div{background:var(--panel2);padding:9px;border-radius:10px;text-align:center}.macro b{display:block;font-size:17px}.macro small{color:var(--muted);font-size:10px}
+.notice{background:#18251d;border:1px solid #31533d;border-radius:12px;padding:11px;color:#c9e8d2;font-size:12px;line-height:1.45}
+@media(min-width:650px){main{padding:24px}.tabs{left:50%;transform:translateX(-50%);max-width:760px;border-radius:16px 16px 0 0}}
+</style></head>
+<body>
+<header><div class="brand">IRON TRACK</div><div class="sub">ПИТАНИЕ · СИЛА · ПРОГРЕСС</div></header>
+<main>
+<section id="dashboard">
+<h2>Обзор</h2><div class="grid">
+<div class="stat"><small>Сегодня · энергия</small><b id="dashKcal">0 ккал</b></div>
+<div class="stat"><small>Тренировок записано</small><b id="dashWorkouts">0</b></div>
+<div class="stat"><small>Упражнений</small><b id="dashExercises">0</b></div>
+<div class="stat"><small>Личный рекорд (записи)</small><b id="dashPR">—</b></div></div>
+<div class="card"><h3>Силовые показатели</h3><div class="muted">Последние сохранённые результаты по основным движениям</div><div id="dashLifts"></div></div>
+<div class="card"><h3>Неделя питания</h3><div id="weekSummary" class="muted">Добавляй продукты, чтобы увидеть статистику.</div></div>
+<div class="notice">Данные сохраняются на этом устройстве. Для резервной копии используй «Экспорт» в разделе «Ещё». Показатели питания — для наблюдения, а не для жёстких ограничений.</div>
+</section>
+<section id="nutrition" class="hidden"><h2>Питание</h2>
+<div class="card"><div class="row"><div><label>Дата</label><input id="foodDate" type="date"></div><div><label>Приём пищи</label><select id="mealType"><option>Завтрак</option><option>Обед</option><option>Ужин</option><option>Перекус</option></select></div></div>
+<label>Поиск в базе продуктов</label><input id="foodSearch" placeholder="Например: овсянка, банан, яйцо"><div id="foodMatches"></div>
+<div class="muted" style="margin:10px 0">Или внеси значения вручную на указанную порцию:</div>
+<label>Название продукта</label><input id="foodName" placeholder="Продукт">
+<div class="row"><div><label>Количество, г</label><input id="foodGrams" type="number" min="0" value="100"></div><div><label>Ккал на 100 г</label><input id="foodKcal" type="number" min="0" value="0"></div></div>
+<div class="macro">
+<div><small>Б / 100 г</small><input id="foodP" type="number" min="0" value="0"></div><div><small>У / 100 г</small><input id="foodC" type="number" min="0" value="0"></div><div><small>Ж / 100 г</small><input id="foodF" type="number" min="0" value="0"></div><div><small>Кл / 100 г</small><input id="foodFiber" type="number" min="0" value="0"></div></div>
+<button class="btn" style="width:100%;margin-top:12px" id="addFood">Добавить продукт</button></div>
+<div class="card"><h3>Итого за выбранный день</h3><div class="grid">
+<div class="stat"><small>Энергия</small><b id="kcalTotal">0 ккал</b></div><div class="stat"><small>Белки</small><b id="pTotal">0 г</b></div><div class="stat"><small>Углеводы</small><b id="cTotal">0 г</b></div><div class="stat"><small>Жиры</small><b id="fTotal">0 г</b></div><div class="stat"><small>Клетчатка</small><b id="fiberTotal">0 г</b></div></div><div id="foodList"></div></div>
+</section>
+<section id="strength" class="hidden"><h2>Силовые</h2><div class="card">
+<label>Упражнение</label><select id="lift"><option>Жим лёжа</option><option>Приседания</option><option>Становая тяга</option><option>Жим стоя</option><option>Подтягивания</option><option>Тяга штанги</option><option>Другое</option></select>
+<div class="row"><div><label>Вес, кг</label><input id="liftWeight" type="number" min="0" step=".5" placeholder="Например, 80"></div><div><label>Повторения</label><input id="liftReps" type="number" min="1" value="5"></div><div><label>Подходы</label><input id="liftSets" type="number" min="1" value="3"></div></div>
+<label>Комментарий (необязательно)</label><input id="liftNote" placeholder="Самочувствие, техника, заметки">
+<button class="btn" style="width:100%;margin-top:12px" id="addLift">Сохранить результат</button></div>
+<div class="card"><label>Показать прогресс</label><select id="chartLift"><option>Жим лёжа</option><option>Приседания</option><option>Становая тяга</option><option>Жим стоя</option><option>Подтягивания</option><option>Тяга штанги</option><option>Другое</option></select><canvas id="liftChart" width="700" height="250"></canvas><div id="liftHistory"></div></div>
+</section>
+<section id="more" class="hidden"><h2>Календарь и данные</h2><div class="card"><h3>Календарь активности</h3><label>Выбрать месяц</label><input id="calendarMonth" type="month"><div id="calendar"></div></div>
+<div class="card"><h3>Экспорт и восстановление</h3><p class="muted">Сохрани резервную копию или перенеси данные на другое устройство.</p><button class="btn" style="width:100%" id="export">Экспортировать данные JSON</button><label>Импорт резервной копии</label><input type="file" id="importFile" accept=".json,application/json"><button class="btn secondary" style="width:100%;margin-top:10px" id="csvExport">Экспорт истории силовых CSV</button></div>
+<div class="card"><h3>Настройки</h3><p class="muted">Вся информация хранится локально в браузере на этом устройстве. Не очищай данные сайта, если не сделал резервную копию.</p><button class="btn danger" id="clearAll">Удалить все данные</button></div>
+</section>
+</main>
+<nav class="tabs">
+<button class="active" data-tab="dashboard"><span>⌂</span>Обзор</button><button data-tab="nutrition"><span>◉</span>Питание</button><button data-tab="strength"><span>⚒</span>Силовые</button><button data-tab="more"><span>☷</span>Ещё</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+let db=JSON.parse(localStorage.getItem('ironTrackDB')||'{"foods":[],"lifts":[]}');
+function save(){localStorage.setItem('ironTrackDB',JSON.stringify(db));render()}
+function num(id){return Math.max(0,Number($(id).value)||0)}
+function dateVal(){return $('foodDate').value||today()}
+$('foodDate').value=today();$('calendarMonth').value=today().slice(0,7);
+const foods=[
+['Овсяные хлопья',366,12.3,61.8,6.1,8.0],['Банан',89,1.1,22.8,.3,2.6],['Яйцо куриное',143,12.6,.7,9.5,0],['Рис варёный',130,2.7,28,.3,.4],['Куриная грудка',165,31,0,3.6,0],['Гречка варёная',110,3.6,20,.9,2.7],['Творог 5%',121,17,1.8,5,0],['Молоко 2.5%',52,2.8,4.7,2.5,0],['Яблоко',52,.3,13.8,.2,2.4],['Картофель варёный',87,1.9,20.1,.1,1.8],['Лосось',208,20.4,0,13.4,0],['Хлеб цельнозерновой',247,13,41,4.2,7]
+];
+$('foodSearch').addEventListener('input',()=>{let q=$('foodSearch').value.toLowerCase();$('foodMatches').innerHTML='';foods.filter(x=>x[0].toLowerCase().includes(q)&&q).slice(0,6).forEach(x=>{let b=document.createElement('button');b.className='btn secondary small';b.style.margin='4px';b.textContent=x[0];b.onclick=()=>{$('foodName').value=x[0];$('foodKcal').value=x[1];$('foodP').value=x[2];$('foodC').value=x[3];$('foodF').value=x[4];$('foodFiber').value=x[5]};$('foodMatches').append(b)})});
+$('addFood').onclick=()=>{let name=$('foodName').value.trim(),g=num('foodGrams');if(!name||!g)return alert('Укажи продукт и количество.');db.foods.push({id:crypto.randomUUID(),date:dateVal(),meal:$('mealType').value,name,g,k:num('foodKcal')*g/100,p:num('foodP')*g/100,c:num('foodC')*g/100,f:num('foodF')*g/100,fiber:num('foodFiber')*g/100});$('foodName').value='';save()};
+$('addLift').onclick=()=>{let w=num('liftWeight'),r=Math.floor(num('liftReps')),s=Math.floor(num('liftSets'));if(!w||!r||!s)return alert('Заполни вес, повторения и подходы.');db.lifts.push({id:crypto.randomUUID(),date:today(),name:$('lift').value,w,r,s,note:$('liftNote').value});$('liftNote').value='';save()};
+function del(type,id){db[type]=db[type].filter(x=>x.id!==id);save()}
+function render(){
+let d=dateVal(),fs=db.foods.filter(x=>x.date===d),sum=k=>fs.reduce((a,x)=>a+(x[k]||0),0);
+$('kcalTotal').textContent=Math.round(sum('k'))+' ккал';$('pTotal').textContent=sum('p').toFixed(1)+' г';$('cTotal').textContent=sum('c').toFixed(1)+' г';$('fTotal').textContent=sum('f').toFixed(1)+' г';$('fiberTotal').textContent=sum('fiber').toFixed(1)+' г';
+$('foodList').innerHTML=fs.length?'':'<p class="muted">На этот день продуктов пока нет.</p>';
+fs.forEach(x=>{$('foodList').insertAdjacentHTML('beforeend',`<div class="item"><div><strong>${esc(x.name)} · ${x.g} г</strong><small>${x.meal} · ${Math.round(x.k)} ккал · Б ${x.p.toFixed(1)} У ${x.c.toFixed(1)} Ж ${x.f.toFixed(1)} Кл ${x.fiber.toFixed(1)}</small></div><button class="btn danger small" data-del-food="${x.id}">×</button></div>`)});
+document.querySelectorAll('[data-del-food]').forEach(b=>b.onclick=()=>del('foods',b.dataset.delFood));
+$('dashKcal').textContent=Math.round(sum('k'))+' ккал';$('dashWorkouts').textContent=new Set(db.lifts.map(x=>x.date)).size;$('dashExercises').textContent=new Set(db.lifts.map(x=>x.name)).size;
+let max=db.lifts.reduce((a,x)=>Math.max(a,x.w),0);$('dashPR').textContent=max?max+' кг':'—';
+$('dashLifts').innerHTML=['Жим лёжа','Приседания','Становая тяга'].map(n=>{let a=db.lifts.filter(x=>x.name===n);let z=a.at(-1);return `<div class="item"><div><strong>${n}</strong><small>${z?`${z.w} кг × ${z.r} · ${z.date}`:'Нет записей'}</small></div><span class="pill">${a.length} записей</span></div>`}).join('');
+let week=Array.from({length:7},(_,i)=>{let dt=new Date();dt.setDate(dt.getDate()-6+i);let ds=dt.toLocaleDateString('en-CA');return db.foods.filter(x=>x.date===ds).reduce((a,x)=>a+x.k,0)});$('weekSummary').textContent='Ккал за последние 7 дней: '+Math.round(week.reduce((a,b)=>a+b,0))+' · Среднее за день: '+Math.round(week.reduce((a,b)=>a+b,0)/7);
+drawChart();renderCalendar();renderHistory();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function drawChart(){let c=$('liftChart'),ctx=c.getContext('2d'),a=db.lifts.filter(x=>x.name===$('chartLift').value);ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#34463a';ctx.lineWidth=1;for(let i=0;i<5;i++){let y=20+i*48;ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(680,y);ctx.stroke()}if(!a.length){ctx.fillStyle='#a1afa6';ctx.font='16px sans-serif';ctx.fillText('Добавь результаты, чтобы увидеть график',55,125);return}let max=Math.max(...a.map(x=>x.w))*1.15,min=Math.min(0,...a.map(x=>x.w*.75));let pts=a.map((x,i)=>({x:50+(a.length===1?0:i*610/(a.length-1)),y:210-(x.w-min)/(max-min||1)*170}));ctx.strokeStyle='#73d69a';ctx.lineWidth=4;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();pts.forEach((p,i)=>{ctx.fillStyle='#73d69a';ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f2f6f3';ctx.font='12px sans-serif';ctx.fillText(a[i].w+'кг',p.x-15,p.y-12)})}
+function renderHistory(){let a=db.lifts.filter(x=>x.name===$('chartLift').value).slice().reverse();$('liftHistory').innerHTML=a.map(x=>`<div class="item"><div><strong>${x.w} кг × ${x.r} · ${x.s} подх.</strong><small>${x.date}${x.note?' · '+esc(x.note):''}</small></div><button class="btn danger small" data-del-lift="${x.id}">×</button></div>`).join('')||'<p class="muted">История пока пуста.</p>';document.querySelectorAll('[data-del-lift]').forEach(b=>b.onclick=()=>del('lifts',b.dataset.delLift))}
+function renderCalendar(){let [y,m]=$('calendarMonth').value.split('-').map(Number);let days=new Date(y,m,0).getDate(),first=new Date(y,m-1,1).getDay();let active=new Set([...db.lifts.map(x=>x.date),...db.foods.map(x=>x.date)]);let html='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center">';['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(x=>html+=`<small class="muted">${x}</small>`);let offset=(first+6)%7;for(let i=0;i<offset;i++)html+='<span></span>';for(let d=1;d<=days;d++){let ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,on=active.has(ds);html+=`<div style="padding:8px 0;border-radius:8px;background:${on?'#254633':'#202b25'}">${d}${on?'<div style="color:#73d69a;font-size:9px">●</div>':''}</div>`}html+='</div><p class="muted">Зелёная точка — есть запись питания или тренировки.</p>';$('calendar').innerHTML=html}
+$('chartLift').onchange=()=>{drawChart();renderHistory()};$('foodDate').onchange=render;$('calendarMonth').onchange=renderCalendar;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='strength')renderHistory()});
+$('export').onclick=()=>download('iron-track-backup.json',JSON.stringify(db,null,2),'application/json');
+$('csvExport').onclick=()=>{let rows=[['Дата','Упражнение','Вес кг','Повторения','Подходы','Заметка'],...db.lifts.map(x=>[x.date,x.name,x.w,x.r,x.s,x.note||''])];download('iron-track-strength.csv',rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')};
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.foods)||!Array.isArray(x.lifts))throw 0;db=x;save();alert('Резервная копия импортирована.')}catch{alert('Не удалось прочитать файл резервной копии.')}};
+$('clearAll').onclick=()=>{if(confirm('Точно удалить всю историю питания и тренировок? Сначала экспортируй резервную копию.')){db={foods:[],lifts:[]};save()}};
+render();renderHistory();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script></body></html>
